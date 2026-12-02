@@ -1,0 +1,27 @@
+# ============================================
+# 后端依赖清单（Python）
+# 首次安装用本文件；全部跑通后会用 pip freeze 锁定精确版本
+# 注意：chromadb 必须 >= 1.5.3（该版本起才支持 Python 3.14）
+# ============================================
+fastapi>=0.115
+uvicorn[standard]
+pydantic>=2.12
+pydantic-settings
+python-dotenv
+python-multipart
+PyJWT
+bcrypt
+numpy
+langchain
+langchain-core
+langchain-community
+langchain-openai
+langchain-text-splitters
+openai
+chromadb>=1.5.3
+rank-bm25
+jieba
+pypdf
+python-docx
+openpyxl
+charset-normalizer
