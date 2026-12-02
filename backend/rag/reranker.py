@@ -17,6 +17,11 @@ def rerank(query: str, documents: list[str], top_n: int) -> list[tuple[int, floa
     """
     if not documents:
         return []
+    if config.MOCK_LLM:
+        # 压测模式：本地假重排（不调用百炼 API）
+        from backend.rag.mock import fake_rerank
+
+        return fake_rerank(query, documents, top_n)
     top_n = min(top_n, len(documents))
     headers = {"Authorization": f"Bearer {config.DASHSCOPE_API_KEY}"}
     # 优先尝试 OpenAI 兼容模式端点（与对话/向量化同一地址体系）

@@ -112,9 +112,16 @@ def get_conn():
     打开一个数据库连接（用完自动关闭、出错自动回滚）。
     每次操作各用一个连接，天然避免多线程互相干扰的问题。
     """
-    conn = sqlite3.connect(str(DB_PATH))
+    # timeout=5：数据库被别的写操作占用时等待最多 5 秒，而不是立刻报"database is locked"
+    # （100 人压测发现并修复：并发写冲突曾导致请求 500）
+    conn = sqlite3.connect(str(DB_PATH), timeout=5)
     conn.row_factory = sqlite3.Row  # 让查询结果可以用字段名取值（row["username"]）
     conn.execute("PRAGMA foreign_keys = ON")  # 开启外键约束（级联删除生效）
+    conn.execute("PRAGMA busy_timeout = 5000")  # 双保险：锁等待 5 秒
+    conn.execute("PRAGMA journal_mode = WAL")   # WAL：读不阻塞写，并发性能好
+    # synchronous=NORMAL 是 SQLite 官方推荐的 WAL 模式性能配置：
+    # 大幅减少每次提交的磁盘同步开销（极端断电时最多丢失最后一次提交，数据不会损坏）
+    conn.execute("PRAGMA synchronous = NORMAL")
     try:
         yield conn
         conn.commit()    # 正常结束自动保存

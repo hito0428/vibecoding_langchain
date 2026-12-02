@@ -14,6 +14,11 @@ def get_chat_model(streaming: bool = False, temperature: float = 0.3) -> ChatOpe
     创建一个对话模型对象。
     streaming=True 时支持逐字流式输出（聊天打字机效果用它）。
     """
+    if config.MOCK_LLM:
+        # 压测模式：本地假模型（不调用百炼 API）
+        from backend.rag.mock import FakeChatModel
+
+        return FakeChatModel()
     if not config.DASHSCOPE_API_KEY:
         raise RuntimeError("未配置 DASHSCOPE_API_KEY，请在项目根目录 .env 文件中填写百炼 API Key")
     return ChatOpenAI(

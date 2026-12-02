@@ -9,12 +9,19 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+# ---------- 读取 .env 配置文件 ----------
+# .env 里存放 API Key、密钥等敏感信息，已被 git 忽略，不会上传
+# 注意：必须放在读取其他配置之前加载
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+
 # ---------- 路径常量 ----------
 # 项目根目录 = backend 目录的上一级
 # 全部使用绝对路径：无论从哪个目录启动程序，路径都不会错（Windows 下尤其重要）
 BASE_DIR = Path(__file__).resolve().parent.parent   # 项目根目录
 BACKEND_DIR = BASE_DIR / "backend"                  # 后端目录
-DATA_DIR = BACKEND_DIR / "data"                     # 运行时数据总目录
+# 运行时数据总目录：默认 backend/data；可用环境变量 RAG_DATA_DIR 指向别的目录
+# （压力测试用它启动"隔离环境"，不碰真实数据）
+DATA_DIR = Path(os.getenv("RAG_DATA_DIR", str(BACKEND_DIR / "data")))
 UPLOAD_DIR = DATA_DIR / "uploads"                   # 上传的原始文档
 CHROMA_DIR = DATA_DIR / "chroma"                    # 向量数据库持久化目录
 DB_PATH = DATA_DIR / "app.db"                       # SQLite 业务数据库文件
@@ -24,10 +31,6 @@ STATIC_DIR = BACKEND_DIR / "static"                 # 前端构建产物（npm r
 # 首次运行时自动创建数据目录
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
-
-# ---------- 读取 .env 配置文件 ----------
-# .env 里存放 API Key、密钥等敏感信息，已被 git 忽略，不会上传
-load_dotenv(BASE_DIR / ".env")
 
 # ---------- 阿里云百炼（大模型服务）配置 ----------
 DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY", "")
@@ -57,6 +60,10 @@ HISTORY_WINDOW = 10     # 多轮对话时携带最近多少条历史消息
 SEMANTIC_CACHE_ENABLED = os.getenv("SEMANTIC_CACHE_ENABLED", "false").lower() == "true"
 # 多查询改写：一个问题生成多个变体分别检索，提升召回（可选增强，默认关闭）
 ENABLE_MULTI_QUERY = os.getenv("ENABLE_MULTI_QUERY", "false").lower() == "true"
+# 压测开关：MOCK_LLM=true 时对话/向量化/重排序全部本地假数据返回（不调用百炼 API）
+MOCK_LLM = os.getenv("MOCK_LLM", "false").lower() == "true"
+# 假模型模拟真实大模型的生成节奏：每块停顿秒数（让压测耗时接近真实场景）
+MOCK_DELAY = float(os.getenv("MOCK_DELAY", "0.05"))
 
 # ---------- 上传限制 ----------
 UPLOAD_MAX_MB = 50                                     # 单文件最大 50MB

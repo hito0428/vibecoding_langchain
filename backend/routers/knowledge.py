@@ -37,6 +37,10 @@ async def upload_document(
     request: Request = None,
     admin: dict = Depends(require_admin),
 ):
+    # 压测模式禁止上传：假向量混入知识库会让真实检索失效
+    if config.MOCK_LLM:
+        raise HTTPException(status_code=400, detail="当前为压测模式（假模型），禁止上传文档")
+
     # ---- 格式白名单检查 ----
     original_name = file.filename or ""
     ext = Path(original_name).suffix.lower()
@@ -77,6 +81,8 @@ def ingest_url(
     request: Request = None,
     admin: dict = Depends(require_admin),
 ):
+    if config.MOCK_LLM:
+        raise HTTPException(status_code=400, detail="当前为压测模式（假模型），禁止抓取网页")
     try:
         doc_id = document_service.ingest_from_url(body.url.strip(), admin["id"])
     except ValueError as exc:

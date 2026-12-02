@@ -13,9 +13,15 @@ from backend import config
 _embedder = None
 
 
-def get_embeddings() -> OpenAIEmbeddings:
+def get_embeddings():
     global _embedder
     if _embedder is None:
+        if config.MOCK_LLM:
+            # 压测模式：本地假向量化（不调用百炼 API）
+            from backend.rag.mock import FakeEmbeddings
+
+            _embedder = FakeEmbeddings()
+            return _embedder
         if not config.DASHSCOPE_API_KEY:
             raise RuntimeError("未配置 DASHSCOPE_API_KEY，请在项目根目录 .env 文件中填写百炼 API Key")
         _embedder = OpenAIEmbeddings(

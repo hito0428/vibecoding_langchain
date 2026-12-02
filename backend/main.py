@@ -21,8 +21,16 @@ from backend.routers import auth, chat, knowledge, sessions, stats
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """服务启动/关闭时执行：建表+预置管理员、启动文档处理线程"""
+    """服务启动/关闭时执行：建表+预置管理员、扩容线程池、启动文档处理线程"""
     init_db()
+    # 性能优化（100 人压测发现并修复）：FastAPI 同步接口的默认线程池只有 40 个工位，
+    # 并发问答时会排队（P95 响应超过 5 秒）。放开到 200 个工位。
+    try:
+        import anyio.to_thread
+
+        anyio.to_thread.current_default_thread_limiter().total_tokens = 200
+    except Exception as exc:
+        print(f"[警告] 线程池扩容失败：{exc}")
     try:
         from backend.services import document_service
 

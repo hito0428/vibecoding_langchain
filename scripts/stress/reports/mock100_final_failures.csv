@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,/api/chat/stream,CatchResponseError('回答未完成（缺少 done 事件）'),1,2026-12-02T13:24:23Z,2026-12-02T13:24:23Z
