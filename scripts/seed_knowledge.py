@@ -3,7 +3,7 @@
 
 用途：
 1. 开发阶段快速验证 RAG 流水线（不用等真实文档）
-2. 答辩演示前准备演示数据（PDF 建议用真实商品文档上传测试）
+2. 演示前准备演示数据（PDF 建议用真实商品文档上传测试）
 
 用法：在项目根目录执行
     .venv\\Scripts\\python.exe scripts\\seed_knowledge.py

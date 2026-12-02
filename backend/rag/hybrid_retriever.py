@@ -54,7 +54,7 @@ def retrieve(query: str) -> list[dict]:
 
 
 class HybridRetriever(BaseRetriever):
-    """LangChain 标准检索器包装（供 LangChain 链路调用，也方便论文引用标准用法）"""
+    """LangChain 标准检索器包装（对外提供 LangChain 标准的检索接口）"""
 
     def _get_relevant_documents(
         self,

@@ -1,4 +1,4 @@
-# 电商 RAG 知识库问答系统（毕业设计）
+# 电商 RAG 知识库问答系统
 
 基于 **LangChain** 框架开发的企业级知识库问答系统，面向电商平台商品信息问答。
 
@@ -15,7 +15,7 @@
 ## 技术栈
 
 | 层 | 技术 |
-|---|---|
+| --- | --- |
 | AI 框架 | LangChain |
 | 大模型 | 阿里云百炼 qwen-plus（对话）、text-embedding-v4（向量化）、qwen3-rerank（重排序） |
 | 后端 | Python + FastAPI |
@@ -40,7 +40,7 @@
 
 ## 项目结构
 
-```
+```text
 backend/   后端服务（FastAPI + LangChain 的 RAG 核心）
 frontend/  前端页面（Vue3 + Element Plus）
 scripts/   辅助脚本（初始化数据库、生成演示知识库文档等）
