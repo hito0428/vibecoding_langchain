@@ -77,6 +77,10 @@ class MessageOut(BaseModel):
 class ChatRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000, description="提问内容")
     session_id: Optional[int] = Field(default=None, description="会话 id；不传则自动新建会话")
+    image: Optional[str] = Field(
+        default=None,
+        description="图片的 data URL（可选）：随问题一起发给大模型看图回答，仅当轮有效",
+    )
 
 
 class FeedbackRequest(BaseModel):

@@ -32,6 +32,10 @@ def get_embeddings():
             # 会把文本转成"数字编号"再发给百炼，而百炼兼容模式只认原始文本。
             # 关闭后直接发送原文（我们的分块仅 500 字，远低于模型 8192 长度限制，无需预处理）
             check_embedding_ctx_length=False,
+            # 批量上限：百炼 text-embedding-v4 规定一次请求最多 10 条文本，
+            # 超过会报 400（batch size ... larger than 10）。
+            # 设置 chunk_size=10 后，多条文本会被自动切成每批 10 条分多次请求。
+            chunk_size=10,
         )
     return _embedder
 

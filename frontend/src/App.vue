@@ -3,7 +3,7 @@
     <!-- 顶部导航：登录后才显示；管理员能看到"知识库管理/系统概览"，普通用户只有"智能问答"
          （这就是"权限隔离"在界面上的体现） -->
     <header v-if="showNav" class="top-bar">
-      <div class="brand">🛒 电商知识库问答系统 <span class="ver">v1.4</span></div>
+      <div class="brand">🛒 电商知识库问答系统 <span class="ver">v1.5</span></div>
       <nav class="nav-links">
         <router-link to="/" class="nav-link" :class="{ active: route.path === '/' }">
           智能问答

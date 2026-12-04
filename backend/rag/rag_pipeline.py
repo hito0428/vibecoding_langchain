@@ -15,7 +15,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from backend import config
 from backend.rag.hybrid_retriever import retrieve
 from backend.rag.llm import chunk_text, get_chat_model
-from backend.rag.prompts import QA_PROMPT, SYSTEM_PROMPT
+from backend.rag.prompts import IMAGE_SYSTEM_PROMPT, QA_PROMPT, SYSTEM_PROMPT
 from backend.rag.query_rewriter import rewrite_query
 
 # 匹配回答中的引用标注，如【1】、【2】
@@ -60,7 +60,36 @@ def finalize_citations(full_text: str, citations: list[dict]) -> list[dict]:
     return picked if picked else citations[:3]
 
 
-def ask_stream(question: str, history_text: str = ""):
+def build_messages(context: str, question: str, history_text: str, image_url: str | None = None):
+    """
+    组装发给大模型的消息（独立函数，方便测试）。
+
+    图片模式：用户消息变成"文字 + 图片"两段式内容（qwen-plus 具备看图能力，
+    用户拍板：图片仅当轮有效、不参与检索），并换用"看图模式"系统提示词——
+    图片问题通常与知识库无关，规则比纯文字模式宽松。
+    """
+    # 对话历史用于大模型理解指代（如"红色的那款"），有才带上
+    history_block = history_text if history_text.strip() else "（无，这是本会话的第一条消息）"
+    if not context:
+        context = "（知识库中没有检索到相关资料）"
+    text = QA_PROMPT.format(context=context, history=history_block, question=question)
+    if image_url:
+        text += "\n（用户上传了一张图片，请结合图片内容回答上述问题）"
+        content = [
+            {"type": "text", "text": text},
+            {"type": "image_url", "image_url": {"url": image_url}},
+        ]
+        system = IMAGE_SYSTEM_PROMPT
+    else:
+        content = text
+        system = SYSTEM_PROMPT
+    return [
+        SystemMessage(content=system),
+        HumanMessage(content=content),
+    ]
+
+
+def ask_stream(question: str, history_text: str = "", image_url: str | None = None):
     """
     流式问答生成器（SSE 接口和命令行调试都走这里）
     产出 (事件名, 数据) 元组，见模块顶部说明。
@@ -68,18 +97,15 @@ def ask_stream(question: str, history_text: str = ""):
     context, citations, _ = build_context(question, history_text)
     yield ("citations", citations)
 
-    if not context:
+    # 纯文字且检索不到内容：直接给固定答复（不浪费大模型调用）。
+    # 带图片的提问例外：图片问题本就与知识库无关，照样发给模型看图回答。
+    if not context and not image_url:
         yield ("delta", NO_ANSWER_TEXT)
         yield ("done", {"full_text": NO_ANSWER_TEXT, "citations": []})
         return
 
-    # 对话历史用于大模型理解指代（如"红色的那款"），有才带上
-    history_block = history_text if history_text.strip() else "（无，这是本会话的第一条消息）"
-    model = get_chat_model(streaming=True)
-    messages = [
-        SystemMessage(content=SYSTEM_PROMPT),
-        HumanMessage(content=QA_PROMPT.format(context=context, history=history_block, question=question)),
-    ]
+    model = get_chat_model(streaming=True, vision=bool(image_url))
+    messages = build_messages(context, question, history_text, image_url)
 
     parts: list[str] = []
     for chunk in model.stream(messages):

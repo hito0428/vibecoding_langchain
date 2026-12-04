@@ -30,6 +30,9 @@ export const sessionMessagesApi = (id) => request.get(`/sessions/${id}/messages`
 export const feedbackApi = (message_id, feedback) =>
   request.post('/chat/feedback', { message_id, feedback })
 
+// 新会话欢迎页的推荐问题（后端按知识库版本缓存，重复调用不花钱）
+export const suggestionsApi = () => request.get('/chat/suggestions')
+
 // ---------- 知识库（仅管理员） ----------
 export const uploadDocumentApi = (file, onProgress) => {
   const form = new FormData()

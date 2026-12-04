@@ -2,6 +2,8 @@
   <div class="msg-row" :class="message.role">
     <div class="avatar">{{ message.role === 'user' ? '🧑' : '🛒' }}</div>
     <div class="bubble-wrap">
+      <!-- 用户上传的图片（看图问答，仅当轮有效、不存入历史） -->
+      <img v-if="message.image" :src="message.image" class="msg-img" alt="用户上传的图片" />
       <!-- 助手回答用 Markdown 渲染（支持列表/表格），用户提问用纯文本 -->
       <div v-if="message.role === 'assistant'" class="bubble md-body" v-html="rendered"></div>
       <div v-else class="bubble user-bubble">{{ message.content }}</div>
@@ -79,6 +81,13 @@ const rendered = computed(() => renderMarkdown(props.message.content))
   flex-shrink: 0;
 }
 .bubble-wrap { max-width: 76%; min-width: 0; }
+.msg-img {
+  max-width: 220px;
+  max-height: 220px;
+  border-radius: 8px;
+  margin-bottom: 6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
 .bubble {
   padding: 10px 14px;
   border-radius: 10px;

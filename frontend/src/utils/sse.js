@@ -3,7 +3,8 @@
 // 实现方式：用浏览器原生的 fetch + 流式读取（response.body），自己解析 SSE 事件。
 // 不用第三方库、不用 EventSource（它只支持 GET 且不能带登录凭证），兼容性最稳。
 //
-// 后端事件序列：session → meta → citations → delta...(逐字) → done（出错则 error）
+// 后端事件序列：session → meta → citations → delta...(逐字) → done → title（出错则 error）
+//   title 事件 = 会话自动命名结果（大模型提炼），在 done 之后到达
 // 看门狗：25 秒内没收到任何事件（正常 1~3 秒必有）就判定连接异常并终止，
 //         界面收到 onError 后会从服务器取回已保存的完整回答兜底显示。
 
@@ -11,9 +12,10 @@
  * 发起流式问答请求
  * @param {string} question     问题内容
  * @param {number|null} sessionId 会话 id（null 表示新建会话）
- * @param {object} handlers     事件处理器：onSession / onMeta / onCitations / onDelta / onDone / onError
+ * @param {object} handlers     事件处理器：onSession / onMeta / onCitations / onDelta / onDone / onTitle / onError
+ * @param {object} extra        附加请求体字段（如 { image: 'data:image/...' } 图片问答）
  */
-export async function streamChat(question, sessionId, handlers) {
+export async function streamChat(question, sessionId, handlers, extra = {}) {
   const token = localStorage.getItem('token') || ''
   const controller = new AbortController()
   let lastEventAt = Date.now()
@@ -38,7 +40,7 @@ export async function streamChat(question, sessionId, handlers) {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`
         },
-        body: JSON.stringify({ question, session_id: sessionId }),
+        body: JSON.stringify({ question, session_id: sessionId, ...extra }),
         signal: controller.signal
       })
     } catch (err) {
@@ -96,6 +98,7 @@ export async function streamChat(question, sessionId, handlers) {
             case 'citations': handlers.onCitations?.(data); break
             case 'delta':     handlers.onDelta?.(data.text || ''); break
             case 'done':      gotDone = true; handlers.onDone?.(data); break
+            case 'title':     handlers.onTitle?.(data); break
             case 'error':     handlers.onError?.(data.message || '回答失败'); break
           }
         }

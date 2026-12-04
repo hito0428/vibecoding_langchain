@@ -41,6 +41,11 @@ DASHSCOPE_BASE_URL = os.getenv(
 LLM_MODEL = os.getenv("LLM_MODEL", "qwen-plus")                       # 对话模型
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "text-embedding-v4")   # 向量化模型
 RERANK_MODEL = os.getenv("RERANK_MODEL", "qwen3-rerank")              # 重排序模型
+# 视觉模型（用户拍板 2026-12-04）：带图片的提问用它看图回答。
+# qwen-plus 本身是纯文字模型不支持图片，必须搭配视觉模型（VL 系列）。
+# 原计划 qwen-vl-plus 已从百炼下线（账号模型列表查无此模型），
+# 按 gte-rerank 先例改用官方替代品 qwen3-vl-plus
+VISION_MODEL = os.getenv("VISION_MODEL", "qwen3-vl-plus")
 
 # ---------- 认证配置 ----------
 JWT_SECRET = os.getenv("JWT_SECRET", "dev-secret-change-me")  # JWT 签名密钥
@@ -69,3 +74,6 @@ MOCK_DELAY = float(os.getenv("MOCK_DELAY", "0.05"))
 UPLOAD_MAX_MB = 50                                     # 单文件最大 50MB
 # 允许的文档格式白名单（含网页文件 .html/.htm）
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".xlsx", ".txt", ".md", ".html", ".htm"}
+# 聊天图片（data URL 的 base64 文本长度上限）：约 5MB 图片；base64 比原图大 1/3，
+# 7,000,000 字符 ≈ 5.2MB 原图，够日常截图使用，防止超大头像级图片拖慢接口
+MAX_IMAGE_BASE64 = 7_000_000
